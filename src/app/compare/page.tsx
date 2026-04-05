@@ -91,7 +91,7 @@ export default function ComparePage() {
       setPostAId(allPosts[0]?.id ?? '');
       setPostBId(allPosts[allPosts.length - 1]?.id ?? '');
     }
-  }, [allPosts, postAId]);
+  }, [allPosts]);
 
   const postA = useMemo(() => allPosts.find(p => p.id === postAId) ?? allPosts[0], [allPosts, postAId]);
   const postB = useMemo(() => allPosts.find(p => p.id === postBId) ?? allPosts[allPosts.length - 1], [allPosts, postBId]);
