@@ -164,16 +164,44 @@ export function computeAllPostMetrics(posts: InstagramPost[]): PostWithMetrics[]
 
 // ── Account-Level Metrics ───────────────────────────────────────────────────
 
-export function computeAccountMetrics(posts: PostWithMetrics[]): AccountMetrics {
+/**
+ * Fields that require account-level API data (Instagram Graph API /me endpoint)
+ * and cannot be derived from post-level data alone. When `accountData` is not
+ * provided, placeholder defaults are used so the dashboard still renders.
+ */
+export interface AccountLevelData {
+  totalFollowers?: number;
+  followerGrowth?: number;
+  followerGrowthRate?: number;
+  profileVisits?: number;
+  linkClicks?: number;
+}
+
+/** Placeholder defaults — replace once account-level API integration is added. */
+const ACCOUNT_DATA_DEFAULTS: Required<AccountLevelData> = {
+  totalFollowers: 3847,
+  followerGrowth: 412,
+  followerGrowthRate: 12.0,
+  profileVisits: 8420,
+  linkClicks: 1245,
+};
+
+export function computeAccountMetrics(
+  posts: PostWithMetrics[],
+  accountData?: AccountLevelData,
+): AccountMetrics {
   const totalViews = posts.reduce((sum, p) => sum + p.views, 0);
   const totalReach = posts.reduce((sum, p) => sum + p.reach, 0);
   const totalShares = posts.reduce((sum, p) => sum + p.shares, 0);
   const totalSaves = posts.reduce((sum, p) => sum + p.saves, 0);
 
+  // Merge caller-supplied account data over placeholder defaults
+  const account = { ...ACCOUNT_DATA_DEFAULTS, ...accountData };
+
   return {
-    totalFollowers: 3847,
-    followerGrowth: 412,
-    followerGrowthRate: 12.0,
+    totalFollowers: account.totalFollowers,
+    followerGrowth: account.followerGrowth,
+    followerGrowthRate: account.followerGrowthRate,
     totalViews,
     totalReach,
     avgEngagementRate: posts.reduce((sum, p) => sum + p.engagementRate, 0) / posts.length,
@@ -183,8 +211,8 @@ export function computeAccountMetrics(posts: PostWithMetrics[]): AccountMetrics 
     totalSaves,
     postsPublished: posts.length,
     avgViewsPerPost: totalViews / posts.length,
-    profileVisits: 8420,
-    linkClicks: 1245,
+    profileVisits: account.profileVisits,
+    linkClicks: account.linkClicks,
   };
 }
 
